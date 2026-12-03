@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Trò chơi nói lái team-building — chiếu projector, điều khiển host." />
+    <title>Nói Lái — Team Game</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1014'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-family='sans-serif' font-weight='700' fill='%23e8a838'%3ENL%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <section class="stage" aria-live="polite">
+        <div class="brand">
+          <div class="brand-mark">Nói Lái</div>
+          <div class="brand-sub">Team building · projector</div>
+        </div>
+
+        <div class="status-pill">
+          <span class="chip" id="playChip">Dừng</span>
+          <span class="chip" id="modeChip">Ngẫu nhiên</span>
+          <span class="chip" id="musicChip">Nhạc bật</span>
+        </div>
+
+        <div class="word-wrap">
+          <h1 class="word is-blank" id="word">—</h1>
+        </div>
+
+        <div class="meta-row">
+          <span class="intensity" id="intensity"></span>
+          <span class="meta" id="note"></span>
+        </div>
+
+        <div class="hint-bar">Space phát/dừng · P bảng host · H trợ giúp · F toàn màn hình</div>
+      </section>
+
+      <div class="fab-row">
+        <button type="button" class="fab" id="btnHelp" title="Trợ giúp (H)">?</button>
+        <button type="button" class="fab" id="btnFullscreen" title="Toàn màn hình (F)">⛶</button>
+        <button type="button" class="fab" id="btnTogglePanel" title="Bảng host (P)">☰</button>
+      </div>
+
+      <div class="panel-backdrop" id="panelBackdrop"></div>
+
+      <aside class="panel" id="hostPanel" aria-label="Bảng điều khiển host">
+        <div class="panel-header">
+          <h2>Host</h2>
+          <div class="toolbar-inline">
+            <button type="button" class="ghost" id="btnHelpFromPanel" title="Trợ giúp (H)">?</button>
+            <button type="button" class="ghost" id="btnClosePanel" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <section>
+            <h3 class="section-title">Điều khiển</h3>
+            <div class="controls-grid">
+              <button type="button" class="primary" id="btnPlay">Phát (Space)</button>
+              <button type="button" id="btnStop">Dừng (Esc)</button>
+              <button type="button" id="btnPrev">← Trước</button>
+              <button type="button" id="btnNext">Sau →</button>
+              <button type="button" class="span-2" id="btnRandom">Ngẫu nhiên (R)</button>
+            </div>
+          </section>
+
+          <section>
+            <h3 class="section-title">Chế độ & nhịp</h3>
+            <div class="field">
+              <label for="modeSelect">Chế độ từ tiếp theo</label>
+              <select id="modeSelect">
+                <option value="random">Ngẫu nhiên (đổi mỗi ô nhịp)</option>
+                <option value="manual">Chọn tay / mũi tên</option>
+              </select>
+            </div>
+            <div class="field" style="margin-top: 0.7rem">
+              <label for="pickSelect">Chọn từ hiện tại</label>
+              <select id="pickSelect"></select>
+            </div>
+            <div class="field" style="margin-top: 0.7rem">
+              <label for="tempoRange">Tempo / flash · <span class="tempo-readout" id="tempoValue">140 BPM</span></label>
+              <input id="tempoRange" type="range" min="60" max="220" step="5" value="140" />
+            </div>
+            <div class="field" style="margin-top: 0.7rem">
+              <label>
+                <input type="checkbox" id="musicToggle" checked />
+                Nhạc trống Web Audio (M)
+              </label>
+            </div>
+          </section>
+
+          <section>
+            <h3 class="section-title">Danh sách từ</h3>
+            <div class="toolbar-inline" style="margin-bottom: 0.55rem">
+              <button type="button" id="btnExport">Xuất JSON</button>
+              <button type="button" id="btnImport">Nhập JSON</button>
+              <button type="button" class="danger" id="btnReset">Mặc định</button>
+              <input type="file" id="importFile" accept="application/json,.json" class="sr-only" />
+            </div>
+            <div class="word-list" id="wordList"></div>
+          </section>
+
+          <section>
+            <h3 class="section-title">Thêm từ giữa phiên</h3>
+            <div class="add-row">
+              <div class="field">
+                <label for="newWord">Cụm từ</label>
+                <input id="newWord" type="text" placeholder="vd. chuyền bóng" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="newIntensity">Cường độ</label>
+                <select id="newIntensity">
+                  <option value="mild">nhẹ</option>
+                  <option value="spicy" selected>cay</option>
+                  <option value="hot">nóng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="newNote">Ghi chú</label>
+                <input id="newNote" type="text" placeholder="tuỳ chọn" autocomplete="off" />
+              </div>
+              <button type="button" class="primary" id="btnAdd">Thêm</button>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <div class="overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="help-card">
+          <h2 id="helpTitle">Phím tắt host</h2>
+          <dl>
+            <dt>Space</dt>
+            <dd>Phát / dừng flash + nhạc</dd>
+            <dt>Esc</dt>
+            <dd>Đóng overlay / dừng phát</dd>
+            <dt>← →</dt>
+            <dd>Từ trước / sau (manual); random thì rút mới</dd>
+            <dt>R</dt>
+            <dd>Rút từ ngẫu nhiên ngay</dd>
+            <dt>1 / 2</dt>
+            <dd>Chế độ ngẫu nhiên / chọn tay</dd>
+            <dt>↑ ↓ hoặc [ ]</dt>
+            <dd>Tăng / giảm tempo</dd>
+            <dt>M</dt>
+            <dd>Bật / tắt nhạc trống</dd>
+            <dt>P hoặc Tab</dt>
+            <dd>Mở / đóng bảng host</dd>
+            <dt>F</dt>
+            <dd>Toàn màn hình</dd>
+            <dt>H hoặc ?</dt>
+            <dd>Trợ giúp này</dd>
+          </dl>
+          <div class="help-foot">
+            <button type="button" class="primary" id="btnCloseHelp">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./words.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
